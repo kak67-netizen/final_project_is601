@@ -6,7 +6,12 @@ from app.database import get_db
 from app.models.calculation import Calculation
 from app.models.user import User
 from app.routes.users import signed_in_user
-from app.schemas.calculation import CalculationCreate, CalculationRead
+from app.schemas.calculation import (
+    CalculationCreate,
+    CalculationRead,
+    CalculationStatistics,
+)
+from app.statistics import calculate_statistics
 
 router = APIRouter(prefix="/calculations", tags=["Calculations"])
 
@@ -37,7 +42,23 @@ def browse_calculations(
     )
 
 
-@router.get("/{calculation_id}", response_model=CalculationRead)
+@router.get("/statistics", response_model=CalculationStatistics)
+def get_calculation_statistics(
+    db: Session = Depends(get_db),
+    user: User = Depends(signed_in_user),
+):
+    """Return calculation statistics for the authenticated user."""
+
+    calculations = (
+        db.query(Calculation)
+        .filter(Calculation.user_id == user.id)
+        .order_by(Calculation.id)
+        .all()
+    )
+
+    return calculate_statistics(calculations)
+
+
 def read_calculation(
     calculation_id: int,
     db: Session = Depends(get_db),

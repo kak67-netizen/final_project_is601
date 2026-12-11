@@ -31,3 +31,24 @@ class CalculationRead(BaseModel):
     result: float
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class CalculationStatistics(BaseModel):
+    """Response schema for calculation history statistics."""
+
+    total_calculations: int
+    average_a: float | None
+    average_b: float | None
+    average_result: float | None
+    most_used_operation: CalculationType | None
+    operation_breakdown: dict[str, int]
+
+class CalculationStatistics(BaseModel):
+    """Response schema for calculation history statistics."""
+
+    total_calculations: int
+    average_a: float | None
+    average_b: float | None
+    average_result: float | None
+    most_used_operation: CalculationType | None
+    operation_breakdown: dict[str, int]
