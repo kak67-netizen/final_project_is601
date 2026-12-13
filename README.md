@@ -1,12 +1,74 @@
-# Module 14 · Calculation History with FastAPI
+# Final Project · Calculation History and Statistics Dashboard
 
-This project builds on my Module 13 login and registration system by adding a calculation history for each signed-in user. Users can browse, read, edit, add, and delete their own calculations. FastAPI gets the user's ID from the login token, and PostgreSQL stores each calculation with its owner, operands, operation, and result.
+## Project Overview
 
-[Docker Hub repository](https://hub.docker.com/r/keanek98/module14_is601) · [GitHub Actions runs](https://github.com/kak67-netizen/module14_is601/actions)
+This project builds on my Module 14 calculation history application by introducing a statistics dashboard. The application allows registered users to securely browse, read, edit, add, and delete their own calculations while viewing a statistical summary of their calculation history.
 
-## Run the application locally
+The application uses FastAPI, SQLAlchemy, PostgreSQL, Pydantic, HTML, CSS, and JavaScript. JWT authentication protects user-specific routes, while automated testing and GitHub Actions help maintain application reliability.
+
+[Docker Hub Repository](https://hub.docker.com/r/keanek98/final_project_is601) · [GitHub Actions](https://github.com/kak67-netizen/final_project_is601/actions)
+
+## Application Features
+
+- User registration and login.
+- Secure password hashing using Argon2.
+- JWT-based authentication.
+- Addition, subtraction, multiplication, and division.
+- User-specific calculation history.
+- Full BREAD functionality (Browse, Read, Edit, Add, Delete).
+- Client-side and server-side input validation.
+- Responsive calculation statistics dashboard.
+- Automated unit, integration, and browser testing.
+- Docker containerization and CI/CD automation.
+
+## Advanced Feature: Calculation Statistics Dashboard
+
+The statistics dashboard provides signed-in users with a summary of their saved calculations.
+
+The dashboard displays:
+
+- Total number of saved calculations.
+- Average value of operand A.
+- Average value of operand B.
+- Average calculation result.
+- Most frequently used operation.
+- Number and percentage of calculations for each operation.
+- A visual breakdown of operation usage.
+
+Users can refresh their statistics or return to their calculation history to manage their records. Statistics reflect calculations that have been added, edited, or deleted.
+
+The backend retrieves only calculations belonging to the authenticated user. Statistical averages are rounded to two decimal places. When no calculations exist, the dashboard displays an empty-history message instead of misleading averages.
+
+This feature uses the existing calculation model and does not require changes to the database schema.
+
+## Technologies Used
+
+| Technology | Purpose |
+| --- | --- |
+| Python | Backend programming |
+| FastAPI | REST API development |
+| SQLAlchemy | Database modeling and queries |
+| PostgreSQL | Persistent data storage |
+| Pydantic | Data validation and response schemas |
+| JWT | Authentication |
+| Argon2 | Password hashing |
+| HTML, CSS, JavaScript | Frontend development |
+| Pytest | Unit and integration testing |
+| Playwright | End-to-end browser testing |
+| Docker and Docker Compose | Containerization |
+| GitHub Actions | CI/CD automation |
+| Trivy | Container security scanning |
+
+## Run the Application Locally
 
 Start Docker and open an Ubuntu or WSL terminal in the repository root. The web application uses port `8000`, and PostgreSQL uses port `5432`.
+
+Clone the repository:
+
+```bash
+git clone https://github.com/kak67-netizen/final_project_is601.git
+cd final_project_is601
+```
 
 On first setup, generate a local JWT signing key. If the project already has a working `JWT_SECRET_KEY` in `.env`, skip this command.
 
@@ -14,7 +76,7 @@ On first setup, generate a local JWT signing key. If the project already has a w
 (umask 077 && printf '\nJWT_SECRET_KEY=%s\n' "$(openssl rand -hex 32)" >> .env)
 ```
 
-Start the database, build the web image, create the tables, and start the application:
+Start the database, build the web image, create the database tables, and start the application:
 
 ```bash
 docker compose up -d --wait db
@@ -22,28 +84,64 @@ docker compose run --rm --build web python -c "from app.database import engine; 
 docker compose up -d web
 ```
 
+## Using the Application
+
 1. Open [Register](http://localhost:8000/register) and create an account.
-2. Open [Sign in](http://localhost:8000/login), enter the same email and password, and click **View my calculations**.
-3. Enter two numbers, choose an operation, and click **Add calculation**. The result appears under **Saved calculations**.
-4. Click **View** to see a record's ID and details. Use **Edit** to change the numbers or operation, or **Delete** to remove the selected record after confirmation.
+2. Open [Sign in](http://localhost:8000/login) and enter your credentials.
+3. Click **View my calculations**.
+4. Enter two numbers, select an operation, and click **Add calculation**.
+5. Use **View**, **Edit**, or **Delete** to manage saved calculations.
+6. Click **View calculation statistics** to access the statistics dashboard.
+7. Review the statistical summary and operation breakdown.
+8. Use the refresh button to retrieve updated statistics.
 
-## Calculation endpoints
+## Calculation API Endpoints
 
-The browser sends the user's JWT with each calculation request. Add and Edit accept numeric fields `a` and `b` and an operation type of `Add`, `Sub`, `Multiply`, or `Divide`. For example, `{"a": 8, "b": 2, "type": "Multiply"}` produces `16`. Division by zero is rejected.
+The browser sends the user's JWT with each protected calculation request.
+
+Add and Edit accept numeric fields `a` and `b` and an operation type of `Add`, `Sub`, `Multiply`, or `Divide`.
+
+For example:
+
+```json
+{
+  "a": 8,
+  "b": 2,
+  "type": "Multiply"
+}
+```
+
+This calculation produces a result of `16`. Division by zero is rejected.
 
 | Operation | Endpoint | Behavior |
 | --- | --- | --- |
-| Browse | `GET /calculations` | Lists the signed-in user's calculations |
-| Read | `GET /calculations/{id}` | Retrieves one calculation by ID |
-| Edit | `PUT /calculations/{id}` | Updates the calculation and recomputes its result |
-| Add | `POST /calculations` | Saves a new calculation and returns its ID and result |
-| Delete | `DELETE /calculations/{id}` | Removes the selected calculation and returns HTTP 204 |
+| Browse | `GET /calculations` | Lists the authenticated user's calculations |
+| Read | `GET /calculations/{id}` | Retrieves an individual calculation |
+| Edit | `PUT /calculations/{id}` | Updates a calculation and recomputes its result |
+| Add | `POST /calculations` | Creates a new calculation |
+| Delete | `DELETE /calculations/{id}` | Deletes a calculation and returns HTTP 204 |
+| Statistics | `GET /calculations/statistics` | Returns a statistical summary of the user's calculations |
 
-[Interactive API documentation](http://localhost:8000/docs)
+[Interactive API Documentation](http://localhost:8000/docs)
 
-## Run the tests locally
+## Security and Validation
 
-Leave the web application and database running. From the repository root, set up the test environment:
+The application implements several security measures:
+
+- Passwords are hashed using Argon2.
+- Protected calculation endpoints require a valid JWT.
+- Database queries restrict calculation access to the authenticated user.
+- Missing or invalid authentication tokens are rejected.
+- Pydantic validates incoming request data.
+- Invalid arithmetic operations and division by zero are rejected.
+- The JWT signing key is stored in a local environment file excluded from version control.
+- Signed-out users are redirected to the login page when accessing protected frontend functionality.
+
+## Run the Tests Locally
+
+Leave the web application and database running.
+
+Create and activate a Python virtual environment:
 
 ```bash
 python3 -m venv .venv
@@ -52,32 +150,94 @@ python -m pip install -r requirements.txt
 python -m playwright install --with-deps chromium
 ```
 
-Create the dedicated test database once. Skip this command if `fastapi_test_db` already exists.
+Create a dedicated testing database. Skip this command if `fastapi_test_db` already exists.
 
 ```bash
 docker compose exec db createdb -U postgres fastapi_test_db
 ```
 
-Run the unit and integration tests using the test database URL below. The integration fixture drops its tables after the run, so the separate database preserves the calculations saved in the application.
+The integration test fixture drops its tables after testing. Using a separate database prevents the loss of application data.
+
+Run the unit and integration tests:
 
 ```bash
-DATABASE_URL='postgresql://postgres:postgres@localhost:5432/fastapi_test_db' python -m pytest tests/unit tests/integration -v
+docker compose exec -T \
+  -e DATABASE_URL=postgresql://postgres:postgres@db:5432/fastapi_test_db \
+  web python -m pytest tests/unit tests/integration -v
 ```
 
-Run all Playwright browser tests against the running application:
+Run the Playwright browser tests:
 
 ```bash
 python -m pytest tests/e2e -v
 ```
 
-My local runs passed 42 unit and integration tests and 10 browser tests. The calculation-history browser tests cover all five BREAD operations, edits that persist after refresh, deletion that preserves another record, division by zero, signed-out access, and a simulated API error.
+## Testing Results
+
+All 65 automated tests passed during local testing.
+
+| Test Category | Existing Tests | New Tests | Total Passed |
+| --- | ---: | ---: | ---: |
+| Unit | 26 | 4 | 30 |
+| Integration | 16 | 5 | 21 |
+| Playwright E2E | 10 | 4 | 14 |
+| **Total** | **52** | **13** | **65** |
+
+### Statistics Unit Tests
+
+- Empty calculation history.
+- Statistical accuracy with multiple calculations.
+- Negative numeric values.
+- Tied operation frequencies.
+
+### Statistics Integration Tests
+
+- Retrieving statistics for an empty history.
+- Retrieving statistics for saved calculations.
+- Verifying user data isolation.
+- Rejecting unauthorized requests.
+- Updating statistics after editing and deleting calculations.
+
+### Statistics End-to-End Tests
+
+- Displaying accurate calculation statistics.
+- Displaying an empty-history message.
+- Redirecting signed-out users.
+- Handling a simulated API error.
+
+Regression testing also verifies that existing authentication, arithmetic, and BREAD functionality continues to work after introducing the statistics feature.
 
 ## GitHub Actions and Docker Hub
 
-The [CI workflow](.github/workflows/ci.yml) runs the unit, integration, and browser tests, builds the Docker image, and scans it with Trivy. A successful push to `main` publishes `keanek98/module14_is601:latest` to Docker Hub.
+The [CI/CD workflow](.github/workflows/ci.yml) is configured to:
+
+1. Run unit and integration tests.
+2. Run Playwright browser tests.
+3. Build the Docker image.
+4. Scan the image using Trivy.
+5. Authenticate with Docker Hub.
+6. Publish the image after a successful workflow on the main branch.
+
+Docker image:
+
+```text
+keanek98/final_project_is601:latest
+```
 
 To download the published image:
 
 ```bash
-docker pull keanek98/module14_is601:latest
+docker pull keanek98/final_project_is601:latest
 ```
+
+[View Docker Hub Repository](https://hub.docker.com/r/keanek98/final_project_is601)
+
+## Author
+
+Kyla Keane
+
+IS601 - Web Systems Development
+
+New Jersey Institute of Technology
+
+Fall 2026
