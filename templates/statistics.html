@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Calculation Statistics</title>
+    <link rel="stylesheet" href="/static/auth.css">
+    <link rel="stylesheet" href="/static/statistics.css">
+    <script src="/static/statistics.js" defer></script>
+</head>
+<body>
+    <main class="dashboard">
+
+        <header class="dashboard-header">
+            <div>
+                <span class="eyebrow">CALCULATOR DASHBOARD</span>
+                <h1>Calculation Statistics</h1>
+                <p>Explore your personal calculation activity.</p>
+            </div>
+            <button id="refresh-statistics" type="button">
+                Refresh statistics
+            </button>
+        </header>
+
+        <nav class="dashboard-nav">
+            <a href="/history">Back to calculation history</a>
+        </nav>
+
+        <p id="statistics-message" role="status">
+            Loading statistics...
+        </p>
+
+        <div id="statistics-content" hidden>
+            <section class="statistics-grid">
+
+                <article class="stat-card">
+                    <h2>Total calculations</h2>
+                    <p id="total-calculations">0</p>
+                </article>
+
+                <article class="stat-card">
+                    <h2>Most used operation</h2>
+                    <p id="most-used-operation">—</p>
+                </article>
+
+                <article class="stat-card">
+                    <h2>Average first operand</h2>
+                    <p id="average-a">—</p>
+                </article>
+
+                <article class="stat-card">
+                    <h2>Average second operand</h2>
+                    <p id="average-b">—</p>
+                </article>
+
+                <article class="stat-card">
+                    <h2>Average result</h2>
+                    <p id="average-result">—</p>
+                </article>
+
+            </section>
+
+            <section class="chart-card">
+                <h2>Operation breakdown</h2>
+                <p>See how frequently you use each operation.</p>
+                <div id="operation-breakdown"></div>
+            </section>
+        </div>
+
+        <footer>
+            IS601 Final Project | Calculation Statistics
+        </footer>
+
+    </main>
+</body>
+</html>

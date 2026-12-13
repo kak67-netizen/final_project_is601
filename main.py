@@ -120,3 +120,11 @@ async def multiply_numbers(numbers: Numbers):
 @app.post("/divide")
 async def divide_numbers(numbers: Numbers):
     return calculate("divide", operations.divide, numbers)
+
+@app.get("/statistics")
+async def statistics_page(request: Request):
+    """Display the calculation statistics dashboard."""
+    return templates.TemplateResponse(
+        request=request,
+        name="statistics.html",
+    )

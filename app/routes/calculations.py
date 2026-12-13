@@ -59,6 +59,7 @@ def get_calculation_statistics(
     return calculate_statistics(calculations)
 
 
+@router.get("/{calculation_id}", response_model=CalculationRead)
 def read_calculation(
     calculation_id: int,
     db: Session = Depends(get_db),
